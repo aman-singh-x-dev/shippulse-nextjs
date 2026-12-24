@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import {
+  canManageAdmin,
+  canWriteIssues,
+  createSessionToken,
+  DEMO_USERS,
+  parseSessionToken,
+  signHmacSha256,
+  verifyHmacSha256,
+} from "@/lib/security";
+import { computeMttrMinutes, createIssueSchema, createWebhookSchema } from "@/lib/validation";
+
+describe("ShipPulse security, validation, and SLO math", () => {
+  it("signs and verifies HMAC-SHA256 payloads and rejects tampering", () => {
+    const payload = JSON.stringify({ event: "issue.updated", issueId: "ISS-101" });
+    const secret = "whsec_unit_test_key";
+    const sig = signHmacSha256(payload, secret);
+
+    expect(verifyHmacSha256(payload, sig, secret)).toBe(true);
+    expect(verifyHmacSha256(payload + " ", sig, secret)).toBe(false);
+    expect(verifyHmacSha256(payload, "0".repeat(sig.length), secret)).toBe(false);
+  });
+
+  it("issues and parses HMAC-signed session tokens and enforces RBAC", () => {
+    const token = createSessionToken(DEMO_USERS.ADMIN);
+    const parsed = parseSessionToken(token);
+    expect(parsed?.role).toBe("ADMIN");
+    expect(parseSessionToken(token + "tamper")).toBeNull();
+
+    expect(canWriteIssues("ADMIN")).toBe(true);
+    expect(canWriteIssues("ENGINEER")).toBe(true);
+    expect(canWriteIssues("VIEWER")).toBe(false);
+    expect(canManageAdmin("ENGINEER")).toBe(false);
+    expect(canManageAdmin("ADMIN")).toBe(true);
+  });
+
+  it("validates issue and webhook inputs with Zod", () => {
+    expect(createIssueSchema.safeParse({ title: "x" }).success).toBe(false);
+    expect(createIssueSchema.safeParse({ title: "Valid API rate limit task", priority: "HIGH" }).success).toBe(true);
+    expect(createWebhookSchema.safeParse({ label: "Hook", targetUrl: "ftp://bad.host" }).success).toBe(false);
+    expect(createWebhookSchema.safeParse({ label: "Hook", targetUrl: "https://example.com/hook" }).success).toBe(true);
+  });
+
+  it("computes Mean Time To Resolve (MTTR) accurately from resolved timestamps", () => {
+    const mttr = computeMttrMinutes([
+      { status: "RESOLVED", openedAt: "2026-12-01T10:00:00Z", resolvedAt: "2026-12-01T10:20:00Z" },
+      { status: "RESOLVED", openedAt: "2026-12-01T11:00:00Z", resolvedAt: "2026-12-01T11:40:00Z" },
+      { status: "OPEN", openedAt: "2026-12-01T12:00:00Z", resolvedAt: null },
+    ]);
+    expect(mttr).toBe(30);
+  });
+});

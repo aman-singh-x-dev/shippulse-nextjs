@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import { db, ensureDbReady } from "@/db/client";
 import { auditLogs, incidents, issues, webhookDeliveries, webhooks } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth-server";
+import { toPublicWebhook } from "@/lib/security";
 import { computeMttrMinutes } from "@/lib/validation";
 import WorkspaceClient, { type WorkspacePayload } from "@/components/WorkspaceClient";
 
@@ -30,10 +31,7 @@ export default async function HomePage() {
     },
     issues: issueRows,
     incidents: incidentRows,
-    webhooks: webhookRows.map((w) => ({
-      ...w,
-      signingSecretMasked: `${w.signingSecret.slice(0, 12)}...`,
-    })),
+    webhooks: webhookRows.map(toPublicWebhook),
     deliveries: deliveryRows,
     auditLogs: auditRows,
   };

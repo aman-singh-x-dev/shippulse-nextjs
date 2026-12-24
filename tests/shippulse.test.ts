@@ -6,6 +6,7 @@ import {
   DEMO_USERS,
   parseSessionToken,
   signHmacSha256,
+  toPublicWebhook,
   verifyHmacSha256,
 } from "@/lib/security";
 import {
@@ -79,5 +80,22 @@ describe("ShipPulse security, validation, and SLO math", () => {
       { status: "OPEN", openedAt: "2026-12-01T12:00:00Z", resolvedAt: null },
     ]);
     expect(mttr).toBe(30);
+  });
+
+  it("redacts full webhook signingSecret from public DTOs", () => {
+    const secret = "whsec_super_secret_do_not_leak_12345";
+    const dto = toPublicWebhook({
+      id: "WH-99",
+      label: "Test Sink",
+      targetUrl: "https://example.com/hook",
+      eventType: "issue.updated",
+      signingSecret: secret,
+      enabled: 1,
+      createdAt: "2026-12-24T00:00:00Z",
+    });
+
+    expect("signingSecret" in dto).toBe(false);
+    expect(dto.signingSecretMasked).toBe("whsec_super_...");
+    expect(JSON.stringify(dto)).not.toContain(secret);
   });
 });

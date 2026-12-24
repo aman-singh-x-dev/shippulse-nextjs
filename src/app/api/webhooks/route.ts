@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { db, ensureDbReady } from "@/db/client";
 import { auditLogs, webhooks } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth-server";
-import { canManageAdmin } from "@/lib/security";
+import { canManageAdmin, toPublicWebhook } from "@/lib/security";
 import { createWebhookSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -42,5 +42,5 @@ export async function POST(req: Request) {
     createdAt: now,
   });
 
-  return NextResponse.json({ webhook: { ...row, signingSecretMasked: `${signingSecret.slice(0, 12)}...` } }, { status: 201 });
+  return NextResponse.json({ webhook: toPublicWebhook(row) }, { status: 201 });
 }

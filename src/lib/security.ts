@@ -76,3 +76,13 @@ export function canWriteIssues(role: UserRole): boolean {
 export function canManageAdmin(role: UserRole): boolean {
   return role === "ADMIN";
 }
+
+export function toPublicWebhook<T extends { signingSecret: string }>(
+  webhook: T
+): Omit<T, "signingSecret"> & { signingSecretMasked: string } {
+  const { signingSecret, ...safe } = webhook;
+  return {
+    ...safe,
+    signingSecretMasked: `${signingSecret.slice(0, 12)}...`,
+  };
+}

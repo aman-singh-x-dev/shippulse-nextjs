@@ -8,7 +8,14 @@ import {
   signHmacSha256,
   verifyHmacSha256,
 } from "@/lib/security";
-import { computeMttrMinutes, createIssueSchema, createWebhookSchema } from "@/lib/validation";
+import {
+  computeMttrMinutes,
+  createIssueSchema,
+  createWebhookSchema,
+  patchIncidentSchema,
+  patchIssueSchema,
+  verifyWebhookSchema,
+} from "@/lib/validation";
 
 describe("ShipPulse security, validation, and SLO math", () => {
   it("signs and verifies HMAC-SHA256 payloads and rejects tampering", () => {
@@ -39,6 +46,30 @@ describe("ShipPulse security, validation, and SLO math", () => {
     expect(createIssueSchema.safeParse({ title: "Valid API rate limit task", priority: "HIGH" }).success).toBe(true);
     expect(createWebhookSchema.safeParse({ label: "Hook", targetUrl: "ftp://bad.host" }).success).toBe(false);
     expect(createWebhookSchema.safeParse({ label: "Hook", targetUrl: "https://example.com/hook" }).success).toBe(true);
+  });
+
+  it("validates full issue edits, incident root-cause updates, and webhook verification inputs", () => {
+    expect(patchIssueSchema.safeParse({}).success).toBe(false);
+    expect(
+      patchIssueSchema.safeParse({
+        title: "Harden webhook signature verification",
+        description: "Compare HMAC-SHA256 digests with timingSafeEqual.",
+        status: "IN_REVIEW",
+        priority: "URGENT",
+        assignee: "Riya Deshmukh",
+        storyPoints: 8,
+      }).success
+    ).toBe(true);
+    expect(patchIssueSchema.safeParse({ storyPoints: 99 }).success).toBe(false);
+
+    expect(patchIncidentSchema.safeParse({}).success).toBe(false);
+    expect(patchIncidentSchema.safeParse({ rootCause: "Pool exhaustion resolved via pgbouncer." }).success).toBe(true);
+    expect(patchIncidentSchema.safeParse({ status: "MITIGATED" }).success).toBe(true);
+
+    expect(verifyWebhookSchema.safeParse({ webhookId: "", payload: "{}", signature: "abc" }).success).toBe(false);
+    expect(
+      verifyWebhookSchema.safeParse({ webhookId: "WH-01", payload: '{"ok":true}', signature: "deadbeef" }).success
+    ).toBe(true);
   });
 
   it("computes Mean Time To Resolve (MTTR) accurately from resolved timestamps", () => {

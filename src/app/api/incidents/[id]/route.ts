@@ -26,22 +26,27 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   }
 
   const now = new Date().toISOString();
-  const resolvedAt = parsed.data.status === "RESOLVED" ? now : null;
+  const nextStatus = parsed.data.status ?? existing[0].status;
+  const resolvedAt = nextStatus === "RESOLVED" ? (existing[0].resolvedAt ?? now) : null;
   await db
     .update(incidents)
     .set({
-      status: parsed.data.status,
-      ...(parsed.data.rootCause ? { rootCause: parsed.data.rootCause } : {}),
+      status: nextStatus,
+      ...(parsed.data.rootCause !== undefined ? { rootCause: parsed.data.rootCause } : {}),
       resolvedAt,
     })
     .where(eq(incidents.id, id));
+
+  const changes: string[] = [];
+  if (parsed.data.status !== undefined) changes.push(`Status -> ${nextStatus}`);
+  if (parsed.data.rootCause !== undefined) changes.push("Updated root-cause notes");
 
   await db.insert(auditLogs).values({
     actor: user.name,
     role: user.role,
     action: "UPDATE_INCIDENT",
     target: id,
-    detail: `Status -> ${parsed.data.status}`,
+    detail: changes.join(" • ") || `Status -> ${nextStatus}`,
     createdAt: now,
   });
 

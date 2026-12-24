@@ -15,11 +15,16 @@ export const createIssueSchema = z.object({
   storyPoints: z.coerce.number().int().min(1).max(21).default(3),
 });
 
-export const patchIssueSchema = z.object({
-  status: z.enum(ISSUE_STATUSES).optional(),
-  priority: z.enum(ISSUE_PRIORITIES).optional(),
-  assignee: z.string().trim().min(2).max(60).optional(),
-});
+export const patchIssueSchema = z
+  .object({
+    title: z.string().trim().min(3, "Title must be at least 3 characters").max(140).optional(),
+    description: z.string().trim().min(4, "Description must be at least 4 characters").max(1200).optional(),
+    status: z.enum(ISSUE_STATUSES).optional(),
+    priority: z.enum(ISSUE_PRIORITIES).optional(),
+    assignee: z.string().trim().min(2, "Assignee must be at least 2 characters").max(60).optional(),
+    storyPoints: z.coerce.number().int().min(1).max(21).optional(),
+  })
+  .refine((obj) => Object.keys(obj).length > 0, "At least one field must be provided");
 
 export const createIncidentSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -28,10 +33,12 @@ export const createIncidentSchema = z.object({
   rootCause: z.string().trim().min(4).max(800),
 });
 
-export const patchIncidentSchema = z.object({
-  status: z.enum(INCIDENT_STATUSES),
-  rootCause: z.string().trim().min(4).max(800).optional(),
-});
+export const patchIncidentSchema = z
+  .object({
+    status: z.enum(INCIDENT_STATUSES).optional(),
+    rootCause: z.string().trim().min(4, "Root cause must be at least 4 characters").max(800).optional(),
+  })
+  .refine((obj) => obj.status !== undefined || obj.rootCause !== undefined, "Provide status or rootCause");
 
 export const createWebhookSchema = z.object({
   label: z.string().trim().min(2).max(80),
@@ -41,6 +48,12 @@ export const createWebhookSchema = z.object({
     .url("Must be a valid HTTP/HTTPS URL")
     .refine((u) => u.startsWith("http://") || u.startsWith("https://"), "Only HTTP/HTTPS allowed"),
   eventType: z.string().trim().min(3).max(60).default("issue.updated"),
+});
+
+export const verifyWebhookSchema = z.object({
+  webhookId: z.string().trim().min(1, "Webhook ID is required"),
+  payload: z.string().min(1, "Payload is required"),
+  signature: z.string().trim().min(1, "Signature is required"),
 });
 
 export function computeMttrMinutes(

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { db, ensureDbReady } from "@/db/client";
 import { auditLogs, incidents } from "@/db/schema";
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   }
 
   const now = new Date().toISOString();
-  const id = `INC-${Math.floor(300 + Math.random() * 699)}`;
+  const id = `INC-${crypto.randomInt(300, 9999)}`;
   const row = {
     id,
     title: parsed.data.title,

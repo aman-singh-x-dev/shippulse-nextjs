@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { escapeCsvCell, toCsv } from "@/lib/export";
 import {
   canManageAdmin,
   canWriteIssues,
@@ -97,5 +98,18 @@ describe("ShipPulse security, validation, and SLO math", () => {
     expect("signingSecret" in dto).toBe(false);
     expect(dto.signingSecretMasked).toBe("whsec_super_...");
     expect(JSON.stringify(dto)).not.toContain(secret);
+  });
+
+  it("escapes CSV cells safely and prevents spreadsheet formula injection", () => {
+    expect(escapeCsvCell("plain text")).toBe("plain text");
+    expect(escapeCsvCell('quote "here", comma')).toBe('"quote ""here"", comma"');
+    expect(escapeCsvCell("=SUM(A1:A2)")).toBe("'=SUM(A1:A2)");
+    expect(escapeCsvCell(null)).toBe("");
+
+    const csv = toCsv(
+      ["id", "title", "storyPoints"],
+      [{ id: "ISS-1", title: "Fix, \"auth\"\nbug", storyPoints: 5 }]
+    );
+    expect(csv).toBe('id,title,storyPoints\r\nISS-1,"Fix, ""auth""\nbug",5\r\n');
   });
 });

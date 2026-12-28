@@ -507,6 +507,24 @@ export default function WorkspaceClient({ initial }: { initial: WorkspacePayload
             <option value="ENGINEER">Switch Role: ENGINEER</option>
             <option value="VIEWER">Switch Role: VIEWER (Read-Only)</option>
           </select>
+          <a
+            className="btn sm"
+            href="/api/export/csv?type=issues"
+            download="shippulse-issues.csv"
+            style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46", textDecoration: "none" }}
+            title="Download sprint issues as CSV"
+          >
+            Issues CSV
+          </a>
+          <a
+            className="btn sm"
+            href="/api/export/csv?type=incidents"
+            download="shippulse-incidents.csv"
+            style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46", textDecoration: "none" }}
+            title="Download incident ledger as CSV"
+          >
+            Incidents CSV
+          </a>
           <button
             className="btn sm"
             style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46" }}

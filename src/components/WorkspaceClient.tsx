@@ -525,6 +525,15 @@ export default function WorkspaceClient({ initial }: { initial: WorkspacePayload
           >
             Incidents CSV
           </a>
+          <a
+            className="btn sm"
+            href="/api/export/csv?type=audit"
+            download="shippulse-audit.csv"
+            style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46", textDecoration: "none" }}
+            title="Download audit log as CSV"
+          >
+            Audit CSV
+          </a>
           <button
             className="btn sm"
             style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46" }}

@@ -72,3 +72,22 @@ export function computeMttrMinutes(
   const avg = durations.reduce((a, b) => a + b, 0) / durations.length;
   return Math.round(avg * 10) / 10;
 }
+
+const ALLOWED_AUDIT_ROLES = new Set(["ADMIN", "ENGINEER", "VIEWER"]);
+
+export function parseAuditFilters(searchParams: URLSearchParams): {
+  role?: string;
+  action?: string;
+  limit: number;
+  error?: string;
+} {
+  const roleParam = searchParams.get("role")?.trim().toUpperCase() || undefined;
+  const actionParam = searchParams.get("action")?.trim().toUpperCase() || undefined;
+  const rawLimit = Number(searchParams.get("limit") ?? "50");
+  const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.trunc(rawLimit))) : 50;
+
+  if (roleParam && !ALLOWED_AUDIT_ROLES.has(roleParam)) {
+    return { limit, error: "Invalid role filter. Use ADMIN, ENGINEER, or VIEWER." };
+  }
+  return { role: roleParam, action: actionParam, limit };
+}

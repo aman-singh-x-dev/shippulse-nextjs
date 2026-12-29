@@ -14,6 +14,7 @@ import {
   computeMttrMinutes,
   createIssueSchema,
   createWebhookSchema,
+  parseAuditFilters,
   patchIncidentSchema,
   patchIssueSchema,
   verifyWebhookSchema,
@@ -111,5 +112,15 @@ describe("ShipPulse security, validation, and SLO math", () => {
       [{ id: "ISS-1", title: "Fix, \"auth\"\nbug", storyPoints: 5 }]
     );
     expect(csv).toBe('id,title,storyPoints\r\nISS-1,"Fix, ""auth""\nbug",5\r\n');
+  });
+
+  it("parses and bounds audit log filters cleanly", () => {
+    expect(parseAuditFilters(new URLSearchParams("role=admin&action=create_issue&limit=999"))).toEqual({
+      role: "ADMIN",
+      action: "CREATE_ISSUE",
+      limit: 200,
+    });
+    expect(parseAuditFilters(new URLSearchParams("limit=0")).limit).toBe(1);
+    expect(parseAuditFilters(new URLSearchParams("role=root")).error).toBeDefined();
   });
 });

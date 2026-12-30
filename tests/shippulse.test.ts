@@ -84,6 +84,18 @@ describe("ShipPulse security, validation, and SLO math", () => {
     expect(mttr).toBe(30);
   });
 
+  it("handles open-only, empty, and inverted-timestamp incident lists in MTTR math", () => {
+    expect(computeMttrMinutes([])).toBeNull();
+    expect(
+      computeMttrMinutes([{ status: "OPEN", openedAt: "2026-12-01T10:00:00Z", resolvedAt: null }])
+    ).toBeNull();
+    expect(
+      computeMttrMinutes([
+        { status: "RESOLVED", openedAt: "2026-12-01T12:00:00Z", resolvedAt: "2026-12-01T11:00:00Z" },
+      ])
+    ).toBeNull();
+  });
+
   it("redacts full webhook signingSecret from public DTOs", () => {
     const secret = "whsec_super_secret_do_not_leak_12345";
     const dto = toPublicWebhook({

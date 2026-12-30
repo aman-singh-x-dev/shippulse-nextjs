@@ -534,6 +534,15 @@ export default function WorkspaceClient({ initial }: { initial: WorkspacePayload
           >
             Audit CSV
           </a>
+          <a
+            className="btn sm"
+            href="/api/export/json"
+            download="shippulse-backup.json"
+            style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46", textDecoration: "none" }}
+            title="Download full workspace JSON snapshot"
+          >
+            JSON Backup
+          </a>
           <button
             className="btn sm"
             style={{ background: "#27272a", color: "#fafafa", borderColor: "#3f3f46" }}

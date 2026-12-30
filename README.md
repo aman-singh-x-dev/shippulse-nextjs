@@ -1,5 +1,7 @@
 # ShipPulse Workspace (`shippulse-nextjs`)
 
+**Live Demo:** [shippulse-nextjs.onrender.com](https://shippulse-nextjs.onrender.com) · **Repository:** [github.com/aman-singh-x-dev/shippulse-nextjs](https://github.com/aman-singh-x-dev/shippulse-nextjs)
+
 Full-stack **Next.js 15 App Router + strict TypeScript + Drizzle ORM (`@libsql/client` SQLite) + Zod** engineering release, incident MTTR, and HMAC-signed webhook tracker.
 
 ## Core Capabilities
@@ -17,3 +19,18 @@ npm run typecheck
 npm test
 npm run dev
 ```
+
+## API Reference
+
+| Endpoint | Method | Purpose |
+| :--- | :--- | :--- |
+| `/api/health` | `GET` | Service health check |
+| `/api/workspace` | `GET` | Hydrated sprint issues, incidents, redacted webhooks, KPIs, and audit trail |
+| `/api/issues` | `POST` | Create issue (RBAC: `ADMIN` / `ENGINEER`) |
+| `/api/issues/[id]` | `PATCH` / `DELETE` | Update or remove issue with audit logging |
+| `/api/incidents` | `POST` | Open a new SEV-1/2/3 incident |
+| `/api/incidents/stats` | `GET` | Incident counts by severity/status plus live MTTR |
+| `/api/audit` | `GET` | Filtered audit log (`?role=&action=&limit=`) |
+| `/api/export/csv` | `GET` | Formula-safe RFC 4180 CSV export (`?type=issues\|incidents\|audit`) |
+| `/api/export/json` | `GET` | Structured JSON snapshot of issues, incidents, and audit logs |
+| `/api/webhooks/verify` | `POST` | Constant-time HMAC-SHA256 webhook signature verifier |

@@ -75,6 +75,12 @@ export function computeMttrMinutes(
 
 const ALLOWED_AUDIT_ROLES = new Set(["ADMIN", "ENGINEER", "VIEWER"]);
 
+export function sanitizeSearchLimit(raw: string | null, fallback = 50, max = 200): number {
+  const parsed = Number(raw ?? String(fallback));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(1, Math.trunc(parsed)));
+}
+
 export function parseAuditFilters(searchParams: URLSearchParams): {
   role?: string;
   action?: string;
@@ -83,8 +89,7 @@ export function parseAuditFilters(searchParams: URLSearchParams): {
 } {
   const roleParam = searchParams.get("role")?.trim().toUpperCase() || undefined;
   const actionParam = searchParams.get("action")?.trim().toUpperCase() || undefined;
-  const rawLimit = Number(searchParams.get("limit") ?? "50");
-  const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.trunc(rawLimit))) : 50;
+  const limit = sanitizeSearchLimit(searchParams.get("limit"), 50, 200);
 
   if (roleParam && !ALLOWED_AUDIT_ROLES.has(roleParam)) {
     return { limit, error: "Invalid role filter. Use ADMIN, ENGINEER, or VIEWER." };

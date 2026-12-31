@@ -17,6 +17,7 @@ import {
   parseAuditFilters,
   patchIncidentSchema,
   patchIssueSchema,
+  sanitizeSearchLimit,
   verifyWebhookSchema,
 } from "@/lib/validation";
 
@@ -134,5 +135,13 @@ describe("ShipPulse security, validation, and SLO math", () => {
     });
     expect(parseAuditFilters(new URLSearchParams("limit=0")).limit).toBe(1);
     expect(parseAuditFilters(new URLSearchParams("role=root")).error).toBeDefined();
+  });
+
+  it("clamps query limits safely with sanitizeSearchLimit", () => {
+    expect(sanitizeSearchLimit(null, 50, 200)).toBe(50);
+    expect(sanitizeSearchLimit("not-a-number", 25, 100)).toBe(25);
+    expect(sanitizeSearchLimit("0", 50, 200)).toBe(1);
+    expect(sanitizeSearchLimit("999", 50, 200)).toBe(200);
+    expect(sanitizeSearchLimit("42.9", 50, 200)).toBe(42);
   });
 });

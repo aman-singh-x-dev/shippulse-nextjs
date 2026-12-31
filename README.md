@@ -34,3 +34,13 @@ npm run dev
 | `/api/export/csv` | `GET` | Formula-safe RFC 4180 CSV export (`?type=issues\|incidents\|audit`) |
 | `/api/export/json` | `GET` | Structured JSON snapshot of issues, incidents, and audit logs |
 | `/api/webhooks/verify` | `POST` | Constant-time HMAC-SHA256 webhook signature verifier |
+| `/api/audit/stats` | `GET` | Audit event counts grouped by role and action |
+| `/api/issues/stats` | `GET` | Issue counts and story points by status and priority |
+
+## RBAC Roles
+
+| Role | Permissions |
+| :--- | :--- |
+| `ADMIN` | Full access: issues, incidents, webhooks, audit logs, workspace reset |
+| `ENGINEER` | Create/edit issues and incidents, read workspace and exports |
+| `VIEWER` | Read-only access; mutating routes return HTTP `403` |

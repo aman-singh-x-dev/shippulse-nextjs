@@ -6,6 +6,16 @@ import { getCurrentUser } from "@/lib/auth-server";
 import { canManageAdmin, canWriteIssues } from "@/lib/security";
 import { patchIssueSchema } from "@/lib/validation";
 
+export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
+  await ensureDbReady();
+  const { id } = await context.params;
+  const [issue] = await db.select().from(issues).where(eq(issues.id, id));
+  if (!issue) {
+    return NextResponse.json({ error: "Issue not found" }, { status: 404 });
+  }
+  return NextResponse.json({ issue });
+}
+
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   await ensureDbReady();
   const user = await getCurrentUser();

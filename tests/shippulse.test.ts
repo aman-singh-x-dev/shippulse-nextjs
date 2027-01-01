@@ -144,4 +144,20 @@ describe("ShipPulse security, validation, and SLO math", () => {
     expect(sanitizeSearchLimit("999", 50, 200)).toBe(200);
     expect(sanitizeSearchLimit("42.9", 50, 200)).toBe(42);
   });
+
+  it("enforces VIEWER read-only RBAC and masks short webhook secrets safely", () => {
+    expect(canManageAdmin("VIEWER")).toBe(false);
+    expect(canWriteIssues("VIEWER")).toBe(false);
+    const shortDto = toPublicWebhook({
+      id: "WH-SHORT",
+      label: "Short",
+      targetUrl: "https://example.com/h",
+      eventType: "issue.created",
+      signingSecret: "abc",
+      enabled: 0,
+      createdAt: "2027-01-01T00:00:00Z",
+    });
+    expect("signingSecret" in shortDto).toBe(false);
+    expect(shortDto.signingSecretMasked).toBe("abc...");
+  });
 });
